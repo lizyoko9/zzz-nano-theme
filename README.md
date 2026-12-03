@@ -2,6 +2,8 @@
 
 [**Open the interactive preview**](https://lizyoko9.github.io/zzz-nano-theme/preview.html) · [Download the VSIX](https://github.com/lizyoko9/zzz-nano-theme/releases/latest)
 
+Inspired by [Nano Theme](https://github.com/rougier/nano-theme) by Nicolas Rougier and [Zenless Zone Zero](https://zenless.hoyoverse.com/main). ZZZ Nano Theme is an unofficial project and is unaffiliated with HoYoverse.
+
 | ZZZ Nano Dark | ZZZ Nano Light |
 | --- | --- |
 | [![Dark theme in VS Code](assets/dark.png)](assets/dark.png) | [![Light theme in VS Code](assets/light.png)](assets/light.png) |
@@ -77,10 +79,6 @@ mkdir -p dist
 ```
 
 Edit the Base24 palettes for shared theme colors and `VERSION` for the release version. Run `node scripts/sync-themes.mjs` to regenerate the shared color mappings, the colors in `preview.html` and the README table, and the VS Code and Zed manifests. Run `node scripts/sync-themes.mjs --check` to check for drift; CI runs the same check on every push.
-
-## Inspiration
-
-Inspired by [Nano Theme](https://github.com/rougier/nano-theme) by Nicolas Rougier and [Zenless Zone Zero](https://zenless.hoyoverse.com/main). ZZZ Nano Theme is an unofficial project and is unaffiliated with HoYoverse.
 
 ## License
 
