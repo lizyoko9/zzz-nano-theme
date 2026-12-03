@@ -251,6 +251,60 @@ function syncLua(palettes) {
   update("lua/zzz-nano/palette.lua", lines.join("\n"));
 }
 
+function replaceOrThrow(text, pattern, replacement, description) {
+  if (!new RegExp(pattern.source, pattern.flags.replace("g", "")).test(text)) {
+    throw new Error("Could not find " + description + ".");
+  }
+  return text.replace(pattern, replacement);
+}
+
+function syncPreview(palettes) {
+  const path = "preview.html";
+  let html = read(path);
+  const { dark, light } = palettes;
+
+  html = replaceOrThrow(
+    html,
+    /(<li data-key="(base[\dA-F]{2})" data-light=")#[\dA-F]{6}(">\s*<button[^>]*--chip: )#[\dA-F]{6}([\s\S]*?class="swatch-value">)#[\dA-F]{6}/g,
+    (_, start, key, chip, value) => start + light[key] + chip + dark[key] + value + dark[key],
+    "preview swatches",
+  );
+
+  const sampleRoles = { bg: "base00", ctrl: "base0E", str: "base0B", error: "base08" };
+  const lightStart = html.indexOf('[data-variant="light"] {');
+  const lightEnd = html.indexOf("}", lightStart);
+  if (lightStart < 0 || lightEnd < 0) throw new Error("Could not find the light preview variables.");
+  const setSamples = (css, palette) => {
+    for (const [name, role] of Object.entries(sampleRoles)) {
+      css = replaceOrThrow(css, new RegExp("(--sample-" + name + ": )#[\\dA-F]{6}"), "$1" + palette[role], "--sample-" + name);
+    }
+    return css;
+  };
+  html = setSamples(html.slice(0, lightStart), dark)
+    + setSamples(html.slice(lightStart, lightEnd), light)
+    + html.slice(lightEnd);
+
+  html = replaceOrThrow(html, /(<meta name="theme-color" content=")#[\dA-F]{6}/, "$1" + dark.base11, "theme-color");
+  html = replaceOrThrow(html, /(<span id="editor-background">)#[\dA-F]{6}/, "$1" + dark.base00, "editor background caption");
+  update(path, html);
+}
+
+function syncReadme(palettes) {
+  const path = "README.md";
+  let readme = read(path);
+  for (const [variant, palette] of Object.entries(palettes)) {
+    const label = "ZZZ Nano " + variant[0].toUpperCase() + variant.slice(1);
+    const cells = ["base00", "base0E", "base08", "base0B"].map((role) => "`" + palette[role] + "`");
+    readme = replaceOrThrow(
+      readme,
+      new RegExp("^\\| \\*\\*" + label + "\\*\\* \\|.*$", "m"),
+      "| **" + label + "** | " + cells.join(" | ") + " |",
+      "the " + label + " row in README.md",
+    );
+  }
+  update(path, readme);
+}
+
 const version = read("VERSION").trim();
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("VERSION must use major.minor.patch.");
 const zedManifest = read("zed/extension.toml");
@@ -264,6 +318,8 @@ const palettes = Object.fromEntries(
 for (const [variant, palette] of Object.entries(palettes)) syncVSCode(variant, palette);
 syncZed(palettes);
 syncLua(palettes);
+syncPreview(palettes);
+syncReadme(palettes);
 
 const vsCodeManifest = readJSON("vscode/package.json");
 vsCodeManifest.version = version;

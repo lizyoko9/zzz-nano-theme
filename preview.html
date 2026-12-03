@@ -14,9 +14,24 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="ZZZ Nano Dark and Light shown side by side">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" as="image" href="assets/light.webp" type="image/webp" fetchpriority="low">
   <meta property="og:url" content="https://lizyoko9.github.io/zzz-nano-theme/preview.html">
   <link rel="canonical" href="https://lizyoko9.github.io/zzz-nano-theme/preview.html">
+  <script>
+    // Pick the variant before first paint so light visitors never see a dark flash.
+    try {
+      const valid = (value) => (value === "dark" || value === "light" ? value : null);
+      let variant = valid(new URLSearchParams(location.search).get("variant")) ?? valid(location.hash.slice(1));
+      try {
+        variant ??= valid(localStorage.getItem("zzz-nano-variant"));
+      } catch {
+        // Storage can be unavailable when the preview is opened locally.
+      }
+      variant ??= matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.variant = variant;
+    } catch {
+      // Keep the dark default.
+    }
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -451,6 +466,7 @@
       <a class="wordmark mono" href="#top"><span class="mark" aria-hidden="true"></span> ZZZ NANO</a>
       <nav class="site-nav" aria-label="Main">
         <a href="#palette">Palette</a>
+        <a href="#install">Install</a>
         <a href="https://github.com/lizyoko9/zzz-nano-theme">GitHub</a>
       </nav>
     </div>
@@ -677,7 +693,7 @@ cp zed/themes/zzz-nano.json "$theme_dir/"</code></pre>
         <a class="install-shot" href="assets/zed-light.png">
           <picture>
             <source srcset="assets/zed-light.webp" type="image/webp">
-            <img src="assets/zed-light.png" loading="lazy" alt="Open full-size screenshot of ZZZ Nano Light in Zed">
+            <img src="assets/zed-light.png" width="1500" height="913" loading="lazy" alt="Open full-size screenshot of ZZZ Nano Light in Zed">
           </picture>
         </a>
       </article>

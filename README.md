@@ -76,7 +76,7 @@ mkdir -p dist
 (cd vscode && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out ../dist/)
 ```
 
-Edit the Base24 palettes for shared theme colors and `VERSION` for the release version. Run `node scripts/sync-themes.mjs` to regenerate the shared color mappings and update the VS Code and Zed manifests. Run `node scripts/sync-themes.mjs --check` to check for drift.
+Edit the Base24 palettes for shared theme colors and `VERSION` for the release version. Run `node scripts/sync-themes.mjs` to regenerate the shared color mappings, the colors in `preview.html` and the README table, and the VS Code and Zed manifests. Run `node scripts/sync-themes.mjs --check` to check for drift; CI runs the same check on every push.
 
 ## Inspiration
 
