@@ -1,0 +1,53 @@
+{
+  "name": "zzz-nano-theme",
+  "displayName": "ZZZ Nano Theme",
+  "description": "Minimalist Nano-inspired dark (Volt Green + Film Sand) and light (Klein Blue + Caramel Ochre) color theme inspired by Zenless Zone Zero.",
+  "version": "1.0.0",
+  "publisher": "lizyoko9",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lizyoko9/zzz-nano-theme.git",
+    "directory": "vscode"
+  },
+  "homepage": "https://github.com/lizyoko9/zzz-nano-theme#readme",
+  "bugs": {
+    "url": "https://github.com/lizyoko9/zzz-nano-theme/issues"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "color theme",
+    "dark theme",
+    "light theme",
+    "minimalist",
+    "nano"
+  ],
+  "galleryBanner": {
+    "color": "#111214",
+    "theme": "dark"
+  },
+  "files": [
+    "themes",
+    "README.md",
+    "LICENSE"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "ZZZ Nano Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/zzz-nano-dark.json"
+      },
+      {
+        "label": "ZZZ Nano Light",
+        "uiTheme": "vs",
+        "path": "./themes/zzz-nano-light.json"
+      }
+    ]
+  }
+}

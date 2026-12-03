@@ -1,0 +1,7 @@
+id = "zzz-nano-theme"
+name = "ZZZ Nano Theme"
+description = "A minimalist color theme with Volt Green dark and Klein Blue light variants."
+version = "1.0.0"
+schema_version = 1
+authors = ["ZZZ Nano Theme Contributors"]
+repository = "https://github.com/lizyoko9/zzz-nano-theme"

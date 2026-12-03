@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZZZ Nano Theme — Official Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: background 0.18s, color 0.18s;
+    padding: 32px 24px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1020px; margin: 0 auto; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    justify-content: space-between; margin-bottom: 20px;
+  }
+  .btn-group { display: flex; gap: 8px; }
+  button {
+    border: 1.5px solid transparent; padding: 8px 16px; font-weight: 800;
+    cursor: pointer; border-radius: 6px; font-size: 13px; letter-spacing: 0.3px;
+  }
+  .editor {
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+    display: grid; grid-template-columns: 190px 1fr;
+    border: 1px solid rgba(128,128,128,0.2);
+  }
+  .sidebar { padding: 14px; font-size: 12.5px; font-family: monospace; }
+  .sidebar-title { font-weight: 800; font-size: 11px; letter-spacing: 1px; margin-bottom: 12px; opacity: 0.6; }
+  .file-item { padding: 5px 8px; border-radius: 4px; margin-bottom: 3px; }
+  .main-pane { display: flex; flex-direction: column; }
+  .tabs { display: flex; font-size: 12px; font-family: monospace; }
+  .tab { padding: 9px 16px; font-weight: 700; }
+  pre {
+    padding: 20px 22px; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    font-size: 13.5px; line-height: 1.75; overflow-x: auto; flex: 1;
+  }
+  .kw { font-weight: 700; }
+  .err { font-weight: 900; text-decoration: wavy underline; text-underline-offset: 4px; }
+  .err-badge {
+    display: inline-block; padding: 0 6px; border-radius: 3px;
+    font-weight: 900; font-size: 11.5px; margin-left: 10px;
+    background: #D4F600; color: #111111;
+  }
+  .it { font-style: italic; }
+  .statusbar {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: monospace; font-size: 12px; font-weight: 700;
+  }
+  .mode-pill { padding: 5px 12px; font-weight: 900; letter-spacing: 0.8px; background: #D4F600; color: #111111; }
+  .status-info { padding: 5px 12px; opacity: 0.82; }
+  .swatches {
+    margin-top: 22px; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px;
+  }
+  .swatch {
+    border-radius: 6px; overflow: hidden; border: 1px solid rgba(128,128,128,0.2);
+    font-family: monospace; font-size: 11px;
+  }
+  .swatch-color { height: 34px; }
+  .swatch-meta { padding: 5px 7px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="toolbar">
+    <div>
+      <h2 id="title" style="font-size: 20px; font-weight: 900;">ZZZ Nano Dark</h2>
+      <p id="subtitle" style="font-size: 13px; opacity: 0.74; margin-top: 3px;"></p>
+    </div>
+    <div class="btn-group" id="mode-btns"></div>
+  </div>
+
+  <div class="editor">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-title">HDD // ZZZ NANO</div>
+      <div class="file-item" id="active-file">▶ hollow_loop.py</div>
+      <div class="file-item">  bangboo_ai.rs</div>
+      <div class="file-item">  inter_knot.lua</div>
+    </div>
+    <div class="main-pane">
+      <div class="tabs" id="tabs">
+        <div class="tab" id="active-tab">hollow_loop.py</div>
+        <div class="tab" id="inactive-tab">inter_knot.lua</div>
+      </div>
+      <pre id="code"></pre>
+      <div class="statusbar" id="statusbar">
+        <div style="display:flex;align-items:center;">
+          <div class="mode-pill">NORMAL</div>
+          <div class="status-info">⎇ main // ZZZ-NANO v1.0</div>
+        </div>
+        <div class="status-info">■ 1 ERR | UTF-8 | Python | Ln 10, Col 19</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="swatches" id="swatches"></div>
+</div>
+
+<script>
+const SCHEMES = {"dark": {"name": "ZZZ Nano Dark", "slug": "zzz-nano-dark", "variant": "dark", "palette": {"base00": "#111214", "base01": "#181A1D", "base02": "#25282D", "base03": "#545963", "base04": "#858B96", "base05": "#D4D8DF", "base06": "#ECEFF4", "base07": "#FFFFFF", "base08": "#D4F600", "base09": "#AEB6C2", "base0A": "#B4BBC6", "base0B": "#D6CFAF", "base0C": "#8D95A1", "base0D": "#E6EAF0", "base0E": "#C8EC18", "base0F": "#6E7480", "base10": "#0C0D0F", "base11": "#08090A", "base12": "#D4F600", "base13": "#C8CFD9", "base14": "#E5DFC3", "base15": "#A8B0BC", "base16": "#F4F6F9", "base17": "#D4F600"}, "ui_accent_bg": "#D4F600", "ui_accent_fg": "#111111"}, "light": {"name": "ZZZ Nano Light", "slug": "zzz-nano-light", "variant": "light", "palette": {"base00": "#F2F3F0", "base01": "#E6E7E3", "base02": "#D4D6D0", "base03": "#848982", "base04": "#565B56", "base05": "#222428", "base06": "#111214", "base07": "#050607", "base08": "#003EC2", "base09": "#5C636E", "base0A": "#454952", "base0B": "#9A5B13", "base0C": "#636873", "base0D": "#14161A", "base0E": "#004DE6", "base0F": "#757A82", "base10": "#E9EAE6", "base11": "#DFE1DC", "base12": "#1A62FF", "base13": "#484E57", "base14": "#B56D18", "base15": "#525761", "base16": "#2A2E35", "base17": "#1A62FF"}, "ui_accent_bg": "#D4F600", "ui_accent_fg": "#111111"}};
+let mode = "dark";
+
+function render() {
+  const s = SCHEMES[mode];
+  const p = s.palette;
+  const c = (k) => p[k];
+
+  document.body.style.background = c("base11");
+  document.body.style.color = c("base05");
+  document.getElementById("title").textContent = s.name;
+  document.getElementById("subtitle").textContent = mode === "dark"
+    ? "Dark: 酸性荧光绿控制流与报错 + 胶片暖米字符串 + 哑光黑曜石底"
+    : "Light: 电光克莱因蓝控制流与报错 + 焦糖赭石字符串 + 绝区零荧光绿 UI 胶带";
+
+  const btnWrap = document.getElementById("mode-btns");
+  btnWrap.innerHTML = "";
+  [["dark", "☾ ZZZ Nano Dark"], ["light", "☀ ZZZ Nano Light"]].forEach(([m, label]) => {
+    const btn = document.createElement("button");
+    btn.textContent = label;
+    const active = m === mode;
+    btn.style.background = active ? "#D4F600" : c("base01");
+    btn.style.color = active ? "#111111" : c("base05");
+    btn.style.borderColor = active ? "#D4F600" : c("base02");
+    btn.onclick = () => { mode = m; render(); };
+    btnWrap.appendChild(btn);
+  });
+
+  document.getElementById("sidebar").style.background = c("base10");
+  document.getElementById("sidebar").style.color = c("base04");
+  document.getElementById("active-file").style.background = c("base02");
+  document.getElementById("active-file").style.color = c("base07");
+
+  document.getElementById("tabs").style.background = c("base10");
+  document.getElementById("active-tab").style.background = c("base00");
+  document.getElementById("active-tab").style.color = c("base07");
+  document.getElementById("active-tab").style.borderTop = "2.5px solid #D4F600";
+  document.getElementById("inactive-tab").style.color = c("base03");
+
+  document.getElementById("statusbar").style.background = c("base01");
+  document.getElementById("statusbar").style.color = c("base04");
+
+  const pre = document.getElementById("code");
+  pre.style.background = c("base00");
+  pre.style.color = c("base05");
+
+  const sp = (col, txt, cls="") => `<span class="${cls}" style="color:${c(col)}">${txt}</span>`;
+  pre.innerHTML = [
+    sp("base03", "# ZZZ Nano v1.0 — Minimalist Dual-Mode Colorscheme", "it"),
+    sp("base0E", "def", "kw") + " " + sp("base0D", "scan_hollow_nodes", "kw") + "(nodes: " + sp("base0A", "list[dict]") + ", limit: " + sp("base0A", "float") + " = " + sp("base09", "0.92") + ") -> " + sp("base0A", "str") + ":",
+    "    " + sp("base03", '&quot;&quot;&quot;Traverse Hollow Zero sectors until a safe exit is locked.&quot;&quot;&quot;', "it"),
+    "    idx = " + sp("base09", "0"),
+    "    status = " + sp("base0B", '"SEARCHING_CARROT_SIGNAL"'),
+    "",
+    "    " + sp("base0E", "while", "kw") + " idx < len(nodes):",
+    "        sector = nodes[idx]",
+    "        " + sp("base0E", "if", "kw") + " sector[" + sp("base0B", '"ether"') + "] > limit:",
+    "            " + sp("base0E", "raise", "kw") + " " + sp("base08", "RuntimeError", "err") + "(" + sp("base0B", '"[ALERT] Corruption overflow!"') + ")<span class='err-badge'>E: Unhandled Exception</span>",
+    "        " + sp("base0E", "if", "kw") + " sector[" + sp("base0B", '"state"') + "] == " + sp("base0B", '"EXIT_READY"') + ":",
+    "            status = " + sp("base0B", 'f"LOCKED :: {sector[\'name\']} (step={idx})"'),
+    "            " + sp("base0E", "break", "kw"),
+    "        idx += " + sp("base09", "1"),
+    "        " + sp("base0E", "continue", "kw"),
+    "",
+    "    " + sp("base0E", "for", "kw") + " tag " + sp("base0E", "in", "kw") + " [" + sp("base0B", '"PROXY"') + ", " + sp("base0B", '"EUS_01"') + ", " + sp("base0B", '"RANDOM_PLAY"') + "]:",
+    "        print(" + sp("base0B", 'f"[{tag}] {status}"') + ")",
+    "    " + sp("base0E", "return", "kw") + " status",
+  ].join("\n");
+
+  const sw = document.getElementById("swatches");
+  sw.innerHTML = "";
+  Object.entries(p).forEach(([k, hex]) => {
+    const div = document.createElement("div");
+    div.className = "swatch";
+    div.style.background = c("base01");
+    div.innerHTML = `<div class="swatch-color" style="background:${hex}"></div>
+      <div class="swatch-meta"><span>${k}</span><span>${hex}</span></div>`;
+    sw.appendChild(div);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
