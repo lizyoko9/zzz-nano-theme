@@ -6,18 +6,20 @@
 | --- | --- |
 | [![Dark theme in VS Code](assets/dark.png)](assets/dark.png) | [![Light theme in VS Code](assets/light.png)](assets/light.png) |
 
-ZZZ Nano is a minimalist color theme for **Neovim**, **Zed**, **VS Code**, and **Base24** tools. Its high-contrast, Nano-inspired palette takes cues from *Zenless Zone Zero*.
+ZZZ Nano is a minimalist color theme for **Neovim**, **Zed**, **VS Code**, and **Base24** tools.
 
 | Variant | Editor background | Control flow | Errors | Strings |
 | --- | --- | --- | --- | --- |
 | **ZZZ Nano Dark** | `#111214` | `#C8EC18` | `#D4F600` | `#D6CFAF` |
 | **ZZZ Nano Light** | `#F2F3F0` | `#004DE6` | `#003EC2` | `#9A5B13` |
 
-Neutral tones and font weight establish the syntax hierarchy. Each variant uses its control-flow hue for errors, and both share the Volt Green UI accent (`#D4F600`).
+Neutral tones and font weight establish the syntax hierarchy. Error and control-flow colors stay in the same hue family by design. Diagnostics use bold text, underlining or undercurls, and diagnostic markers where the editor supports them. Diff markers use a separate palette for additions, modifications, and deletions.
+
+Dark keeps Volt Green for focus borders. Light uses Klein Blue for focus and active-tab edges, with Volt Green reserved for filled controls and badges with dark text. Terminal ANSI colors use distinct hues so commands such as `git diff` and `ls --color` remain readable.
 
 ## Interactive preview
 
-[Open the online preview](https://lizyoko9.github.io/zzz-nano-theme/preview.html) to switch between the two editor screenshots and explore the 24-color palettes. To view it offline, clone or download the repository and open [preview.html](preview.html).
+[Open the online preview](https://lizyoko9.github.io/zzz-nano-theme/preview.html) to compare the Python screenshots and explore the 24 labeled colors. Share a specific look with the [Dark link](https://lizyoko9.github.io/zzz-nano-theme/preview.html?variant=dark) or [Light link](https://lizyoko9.github.io/zzz-nano-theme/preview.html?variant=light). For offline use, clone or download the repository and open [preview.html](preview.html).
 
 ## Installation
 
@@ -27,7 +29,7 @@ Neutral tones and font weight establish the syntax hierarchy. Each variant uses 
 2. Run **Extensions: Install from VSIX…** from the Command Palette and select the file.
 3. Run **Preferences: Color Theme** and choose **ZZZ Nano Dark** or **ZZZ Nano Light**.
 
-The VS Code extension requires VS Code 1.80 or later and uses the extension ID `lizyoko9.zzz-nano-theme`.
+The VS Code extension requires VS Code 1.80 or later and uses the extension ID `lizyoko9.zzz-nano-theme`. The screenshots use IoskeleyMono Nerd Font Mono.
 
 ### Zed
 
@@ -69,11 +71,16 @@ tinty apply base24-zzz-nano-dark # or base24-zzz-nano-light
 Run from the repository root with Node.js 22 or later:
 
 ```sh
+node scripts/sync-themes.mjs --check
 mkdir -p dist
 (cd vscode && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out ../dist/)
 ```
 
-The package version is read from `vscode/package.json`. Update `zed/extension.toml` alongside it when releasing both editor packages.
+Edit the Base24 palettes for shared theme colors and `VERSION` for the release version. Run `node scripts/sync-themes.mjs` to regenerate the shared color mappings and update the VS Code and Zed manifests. Run `node scripts/sync-themes.mjs --check` to check for drift.
+
+## Inspiration
+
+Inspired by [Nano Theme](https://github.com/rougier/nano-theme) by Nicolas Rougier and [Zenless Zone Zero](https://zenless.hoyoverse.com/main). ZZZ Nano Theme is an unofficial project and is unaffiliated with HoYoverse.
 
 ## License
 

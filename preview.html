@@ -9,7 +9,12 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="ZZZ Nano Theme — Interactive Preview">
   <meta property="og:description" content="A dual-mode color theme for Zed, VS Code, Neovim, and Base24.">
-  <meta property="og:image" content="https://lizyoko9.github.io/zzz-nano-theme/assets/dark.png">
+  <meta property="og:image" content="https://lizyoko9.github.io/zzz-nano-theme/assets/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ZZZ Nano Dark and Light shown side by side">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" as="image" href="assets/light.webp" type="image/webp" fetchpriority="low">
   <meta property="og:url" content="https://lizyoko9.github.io/zzz-nano-theme/preview.html">
   <link rel="canonical" href="https://lizyoko9.github.io/zzz-nano-theme/preview.html">
   <style>
@@ -20,16 +25,20 @@
       --raised: #181A1D;
       --text: #ECEFF4;
       --muted: #AEB6C2;
-      --line: #3B4049;
+      --line: #606978;
+      --frame-shadow: var(--volt);
+      --highlight-outline: var(--volt);
+      --selected-outline: transparent;
       --ink: #111111;
       --volt: #D4F600;
       --type-accent: #C8EC18;
       --sample-bg: #111214;
       --sample-ctrl: #C8EC18;
       --sample-str: #D6CFAF;
+      --sample-error: #D4F600;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --display: Impact, "Arial Narrow", "Arial Black", sans-serif;
-      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --mono: "IoskeleyMono Nerd Font Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
     }
 
     [data-variant="light"] {
@@ -39,16 +48,21 @@
       --raised: #E6E7E3;
       --text: #14161A;
       --muted: #454952;
-      --line: #848982;
+      --line: #6E756D;
+      --frame-shadow: #004DE6;
+      --highlight-outline: var(--ink);
+      --selected-outline: var(--ink);
       --type-accent: #004DE6;
       --sample-bg: #F2F3F0;
       --sample-ctrl: #004DE6;
       --sample-str: #9A5B13;
+      --sample-error: #003EC2;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; background: var(--canvas); color: var(--text); font: 1rem/1.5 var(--sans); }
-    h1, h2, p, figure { margin: 0; }
+    h1, h2, h3, p, figure { margin: 0; }
+    [hidden] { display: none !important; }
     button, a { -webkit-tap-highlight-color: transparent; }
     a { color: inherit; text-underline-offset: .25em; }
     button { font: inherit; }
@@ -118,7 +132,8 @@
       justify-items: start;
       width: max-content;
       max-width: 100%;
-      font: 900 clamp(4.1rem, 8vw, 8.8rem)/.84 var(--display);
+      font: 400 clamp(4.1rem, 8vw, 8.8rem)/.84 var(--display);
+      font-synthesis: none;
       letter-spacing: -.035em;
       text-transform: uppercase;
     }
@@ -127,10 +142,24 @@
       display: inline-block;
       margin-top: .08em;
       padding: .1em .23em .16em .1em;
-      background: var(--volt);
+      position: relative;
+      isolation: isolate;
       color: var(--ink);
-      clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
       font-weight: inherit;
+    }
+
+    .hero-title strong::before, .hero-title strong::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--highlight-outline);
+      clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
+    }
+
+    .hero-title strong::after {
+      inset: 1px 2px 1px 1px;
+      background: var(--volt);
     }
 
     .intro {
@@ -156,13 +185,13 @@
       font-weight: 800;
     }
 
-    .download:hover { background: var(--volt); color: var(--ink); border-color: var(--volt); }
+    .download:hover { background: var(--volt); color: var(--ink); border-color: var(--ink); }
 
     .showcase {
       min-width: 0;
       background: var(--raised);
       border: 1px solid var(--line);
-      box-shadow: .55rem .55rem 0 var(--volt);
+      box-shadow: .55rem .55rem 0 var(--frame-shadow);
     }
 
     .showcase-bar {
@@ -186,7 +215,11 @@
       font-weight: 850;
     }
 
-    .variant-control button[aria-pressed="true"] { background: var(--volt); color: var(--ink); }
+    .variant-control button[aria-pressed="true"], .install-tabs [aria-selected="true"] {
+      background: var(--volt);
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--selected-outline);
+    }
     .variant-control button[aria-pressed="false"]:hover { background: var(--surface); }
     .variant-control button:focus-visible { outline-offset: -2px; }
 
@@ -197,7 +230,16 @@
     }
 
     .shot:focus-visible { outline-offset: -3px; position: relative; }
+    .shot picture { display: block; }
+    :root[data-variant="dark"] .shot [data-shot="light"],
+    :root[data-variant="light"] .shot [data-shot="dark"] { display: none; }
+
     .shot img { display: block; width: 100%; height: auto; }
+
+    .static-options {
+      padding: .6rem 1rem;
+      border-top: 1px solid var(--line);
+    }
 
     .shot-caption {
       display: flex;
@@ -237,7 +279,8 @@
     }
 
     .section-head h2 {
-      font: 900 clamp(2.2rem, 5vw, 4.9rem)/1 var(--display);
+      font: 400 clamp(2.2rem, 5vw, 4.9rem)/1 var(--display);
+      font-synthesis: none;
       letter-spacing: -.02em;
       text-transform: uppercase;
     }
@@ -246,7 +289,7 @@
 
     .featured {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: .5rem;
       margin-bottom: 1rem;
     }
@@ -294,7 +337,8 @@
       text-align: left;
     }
 
-    .swatch:hover { border-color: var(--type-accent); }
+    .swatch:enabled:hover { border-color: var(--type-accent); }
+    .swatch:disabled { cursor: default; opacity: 1; }
 
     .swatch-color {
       display: block;
@@ -312,8 +356,52 @@
       font: .8125rem/1.35 var(--mono);
     }
 
-    .swatch-text span:first-child { color: var(--muted); }
+    .swatch-role {
+      flex-basis: 100%;
+      font: 650 .875rem/1.2 var(--sans);
+      overflow-wrap: anywhere;
+    }
+
+    .swatch-key { color: var(--muted); }
     #copy-status { min-height: 1.5em; margin-top: .65rem; color: var(--muted); font-weight: 700; }
+
+    .install {
+      padding-block: 2.2rem clamp(2.8rem, 6vw, 5rem);
+      border-top: 1px solid var(--line);
+    }
+
+    .install-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .55rem; }
+    .install-tabs button {
+      padding: .55rem .8rem;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .install-panel {
+      padding: clamp(1rem, 2.5vw, 1.8rem);
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .install-panel + .install-panel { margin-top: .55rem; }
+    .install-panel h3 { margin-bottom: .45rem; font-size: 1.2rem; }
+    .install-panel ol { margin-bottom: 0; padding-left: 1.35rem; }
+    .install-panel a:hover, .site-footer a:hover { color: var(--type-accent); }
+    .install-panel code { font-family: var(--mono); }
+    .install-panel pre {
+      margin: .8rem 0 0;
+      padding: .9rem;
+      overflow-x: auto;
+      background: var(--canvas);
+      border: 1px solid var(--line);
+      font-size: .875rem;
+    }
+
+    .install-shot { display: block; max-width: 56rem; margin-top: 1rem; }
+    .install-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
 
     .site-footer { border-top: 1px solid var(--line); }
     .site-footer .shell {
@@ -323,6 +411,12 @@
       justify-content: space-between;
       padding-block: 1.15rem;
       color: var(--muted);
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+    .credit {
+      font-size: .875rem;
+      width: 100%;
     }
 
     .copy-source { position: fixed; left: -9999px; top: 0; }
@@ -335,6 +429,7 @@
       .hero { grid-template-columns: minmax(0, 1fr); }
       .hero-title { display: flex; align-items: baseline; gap: .13em; font-size: clamp(3rem, 12vw, 6.5rem); }
       .intro { margin-block: 1rem; }
+      .featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (max-width: 29rem) {
@@ -366,20 +461,28 @@
       <div class="hero-copy">
         <h1 id="theme-title" class="hero-title">ZZZ <strong>Nano</strong></h1>
         <p class="intro">Volt Green on dark, Klein Blue on light. A Nano-inspired color theme for <strong>Zed, VS Code, Neovim, and Base24.</strong></p>
-        <a class="download" href="https://github.com/lizyoko9/zzz-nano-theme/releases/latest">Get the VSIX</a>
+        <a class="download" href="#install">Install the theme</a>
       </div>
 
       <figure class="showcase">
         <div class="showcase-bar">
           <span class="showcase-label mono">VS Code · Python</span>
-          <div class="variant-control" role="group" aria-label="Theme variant">
+          <div class="variant-control" role="group" aria-label="Theme variant" hidden>
             <button type="button" data-mode="dark" aria-pressed="true">Dark</button>
             <button type="button" data-mode="light" aria-pressed="false">Light</button>
           </div>
         </div>
         <a class="shot" id="shot-link" href="assets/dark.png">
-          <img id="shot-image" src="assets/dark.png" width="1500" height="1000" alt="Open full-size screenshot of ZZZ Nano Dark in VS Code">
+          <picture data-shot="dark">
+            <source srcset="assets/dark.webp" type="image/webp">
+            <img src="assets/dark.png" width="1500" height="1041" alt="Open full-size screenshot of ZZZ Nano Dark in VS Code">
+          </picture>
+          <picture data-shot="light">
+            <source srcset="assets/light.webp" type="image/webp">
+            <img src="assets/light.png" width="1500" height="1041" alt="Open full-size screenshot of ZZZ Nano Light in VS Code">
+          </picture>
         </a>
+        <noscript><p class="static-options"><a href="assets/light.png">View the Light screenshot</a>.</p></noscript>
         <figcaption class="shot-caption">
           <strong id="variant-name">ZZZ Nano Dark</strong>
           <span id="editor-background">#111214 editor</span>
@@ -390,93 +493,306 @@
     <section id="palette" class="palette" aria-labelledby="palette-title">
       <div class="section-head">
         <h2 id="palette-title">Base24 palette</h2>
-        <p>Choose a swatch to copy its hex value.</p>
+        <p id="copy-hint" hidden>Choose a swatch to copy its hex value.</p>
       </div>
       <div class="featured" role="group" aria-label="Key editor colors">
         <div><span class="chip" style="--chip: var(--sample-bg)" aria-hidden="true"></span><span>Editor background</span></div>
         <div><span class="chip" style="--chip: var(--sample-ctrl)" aria-hidden="true"></span><span>Control flow</span></div>
         <div><span class="chip" style="--chip: var(--sample-str)" aria-hidden="true"></span><span>Strings</span></div>
+        <div><span class="chip" style="--chip: var(--sample-error)" aria-hidden="true"></span><span>Errors</span></div>
       </div>
-      <ul class="swatches" id="swatches" aria-label="Base24 colors"></ul>
-      <p id="copy-status" role="status"></p>
-      <noscript><p>Enable JavaScript to switch themes and explore the swatches. <a href="assets/light.png">View the light screenshot</a>.</p></noscript>
+      <ul class="swatches" id="swatches" aria-label="Base24 colors">
+        <li data-key="base00" data-light="#F2F3F0">
+          <button type="button" class="swatch" style="--chip: #111214" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Editor background</span><span class="swatch-key">base00</span><span class="swatch-value">#111214</span></span>
+          </button>
+        </li>
+        <li data-key="base01" data-light="#E6E7E3">
+          <button type="button" class="swatch" style="--chip: #181A1D" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Secondary surfaces</span><span class="swatch-key">base01</span><span class="swatch-value">#181A1D</span></span>
+          </button>
+        </li>
+        <li data-key="base02" data-light="#D4D6D0">
+          <button type="button" class="swatch" style="--chip: #25282D" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Selection</span><span class="swatch-key">base02</span><span class="swatch-value">#25282D</span></span>
+          </button>
+        </li>
+        <li data-key="base03" data-light="#848982">
+          <button type="button" class="swatch" style="--chip: #626874" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Comments &amp; line numbers</span><span class="swatch-key">base03</span><span class="swatch-value">#626874</span></span>
+          </button>
+        </li>
+        <li data-key="base04" data-light="#565B56">
+          <button type="button" class="swatch" style="--chip: #858B96" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Muted text</span><span class="swatch-key">base04</span><span class="swatch-value">#858B96</span></span>
+          </button>
+        </li>
+        <li data-key="base05" data-light="#222428">
+          <button type="button" class="swatch" style="--chip: #D4D8DF" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Default text</span><span class="swatch-key">base05</span><span class="swatch-value">#D4D8DF</span></span>
+          </button>
+        </li>
+        <li data-key="base06" data-light="#111214">
+          <button type="button" class="swatch" style="--chip: #ECEFF4" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Light text</span><span class="swatch-key">base06</span><span class="swatch-value">#ECEFF4</span></span>
+          </button>
+        </li>
+        <li data-key="base07" data-light="#050607">
+          <button type="button" class="swatch" style="--chip: #FFFFFF" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Strong text</span><span class="swatch-key">base07</span><span class="swatch-value">#FFFFFF</span></span>
+          </button>
+        </li>
+        <li data-key="base08" data-light="#003EC2">
+          <button type="button" class="swatch" style="--chip: #D4F600" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Errors</span><span class="swatch-key">base08</span><span class="swatch-value">#D4F600</span></span>
+          </button>
+        </li>
+        <li data-key="base09" data-light="#5C636E">
+          <button type="button" class="swatch" style="--chip: #AEB6C2" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Constants &amp; numbers</span><span class="swatch-key">base09</span><span class="swatch-value">#AEB6C2</span></span>
+          </button>
+        </li>
+        <li data-key="base0A" data-light="#454952">
+          <button type="button" class="swatch" style="--chip: #B4BBC6" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Types</span><span class="swatch-key">base0A</span><span class="swatch-value">#B4BBC6</span></span>
+          </button>
+        </li>
+        <li data-key="base0B" data-light="#9A5B13">
+          <button type="button" class="swatch" style="--chip: #D6CFAF" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Strings</span><span class="swatch-key">base0B</span><span class="swatch-value">#D6CFAF</span></span>
+          </button>
+        </li>
+        <li data-key="base0C" data-light="#636873">
+          <button type="button" class="swatch" style="--chip: #8D95A1" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Operators &amp; escapes</span><span class="swatch-key">base0C</span><span class="swatch-value">#8D95A1</span></span>
+          </button>
+        </li>
+        <li data-key="base0D" data-light="#14161A">
+          <button type="button" class="swatch" style="--chip: #E6EAF0" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Functions</span><span class="swatch-key">base0D</span><span class="swatch-value">#E6EAF0</span></span>
+          </button>
+        </li>
+        <li data-key="base0E" data-light="#004DE6">
+          <button type="button" class="swatch" style="--chip: #C8EC18" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Control flow</span><span class="swatch-key">base0E</span><span class="swatch-value">#C8EC18</span></span>
+          </button>
+        </li>
+        <li data-key="base0F" data-light="#757A82">
+          <button type="button" class="swatch" style="--chip: #6E7480" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Attributes &amp; tags</span><span class="swatch-key">base0F</span><span class="swatch-value">#6E7480</span></span>
+          </button>
+        </li>
+        <li data-key="base10" data-light="#E9EAE6">
+          <button type="button" class="swatch" style="--chip: #0C0D0F" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Sidebar surface</span><span class="swatch-key">base10</span><span class="swatch-value">#0C0D0F</span></span>
+          </button>
+        </li>
+        <li data-key="base11" data-light="#DFE1DC">
+          <button type="button" class="swatch" style="--chip: #08090A" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Deep background</span><span class="swatch-key">base11</span><span class="swatch-value">#08090A</span></span>
+          </button>
+        </li>
+        <li data-key="base12" data-light="#1A62FF">
+          <button type="button" class="swatch" style="--chip: #D4F600" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Bright error tone</span><span class="swatch-key">base12</span><span class="swatch-value">#D4F600</span></span>
+          </button>
+        </li>
+        <li data-key="base13" data-light="#484E57">
+          <button type="button" class="swatch" style="--chip: #C8CFD9" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Secondary text</span><span class="swatch-key">base13</span><span class="swatch-value">#C8CFD9</span></span>
+          </button>
+        </li>
+        <li data-key="base14" data-light="#B56D18">
+          <button type="button" class="swatch" style="--chip: #E5DFC3" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Bright string tone</span><span class="swatch-key">base14</span><span class="swatch-value">#E5DFC3</span></span>
+          </button>
+        </li>
+        <li data-key="base15" data-light="#525761">
+          <button type="button" class="swatch" style="--chip: #A8B0BC" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Subdued text</span><span class="swatch-key">base15</span><span class="swatch-value">#A8B0BC</span></span>
+          </button>
+        </li>
+        <li data-key="base16" data-light="#2A2E35">
+          <button type="button" class="swatch" style="--chip: #F4F6F9" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Strong function tone</span><span class="swatch-key">base16</span><span class="swatch-value">#F4F6F9</span></span>
+          </button>
+        </li>
+        <li data-key="base17" data-light="#1A62FF">
+          <button type="button" class="swatch" style="--chip: #D4F600" disabled>
+            <span class="swatch-color" aria-hidden="true"></span>
+            <span class="swatch-text"><span class="swatch-role">Bright control-flow tone</span><span class="swatch-key">base17</span><span class="swatch-value">#D4F600</span></span>
+          </button>
+        </li>
+      </ul>
+      <p id="copy-status" role="status" hidden></p>
+    </section>
+
+    <section id="install" class="install" aria-labelledby="install-title">
+      <div class="section-head">
+        <h2 id="install-title">Install</h2>
+      </div>
+      <div class="install-tabs" role="tablist" aria-label="Editor or tool" hidden>
+        <button type="button" role="tab" id="tab-vscode" aria-controls="install-vscode" aria-selected="true">VS Code</button>
+        <button type="button" role="tab" id="tab-zed" aria-controls="install-zed" aria-selected="false" tabindex="-1">Zed</button>
+        <button type="button" role="tab" id="tab-neovim" aria-controls="install-neovim" aria-selected="false" tabindex="-1">Neovim</button>
+        <button type="button" role="tab" id="tab-base24" aria-controls="install-base24" aria-selected="false" tabindex="-1">Base24</button>
+      </div>
+      <article class="install-panel" id="install-vscode">
+        <h3>VS Code</h3>
+        <ol>
+          <li>Download the VSIX from the <a href="https://github.com/lizyoko9/zzz-nano-theme/releases/latest">latest release</a>.</li>
+          <li>Run <strong>Extensions: Install from VSIX…</strong> from the Command Palette.</li>
+          <li>Choose ZZZ Nano Dark or ZZZ Nano Light in <strong>Preferences: Color Theme</strong>.</li>
+        </ol>
+      </article>
+      <article class="install-panel" id="install-zed">
+        <h3>Zed</h3>
+        <p>Clone the repository and run <strong>zed: install dev extension</strong>. Select its <code>zed/</code> directory, then choose a ZZZ Nano theme in the theme selector.</p>
+        <pre><code>theme_dir="${XDG_CONFIG_HOME:-$HOME/.config}/zed/themes"
+mkdir -p "$theme_dir"
+cp zed/themes/zzz-nano.json "$theme_dir/"</code></pre>
+        <a class="install-shot" href="assets/zed-light.png">
+          <picture>
+            <source srcset="assets/zed-light.webp" type="image/webp">
+            <img src="assets/zed-light.png" loading="lazy" alt="Open full-size screenshot of ZZZ Nano Light in Zed">
+          </picture>
+        </a>
+      </article>
+      <article class="install-panel" id="install-neovim">
+        <h3>Neovim with lazy.nvim</h3>
+        <pre><code>{
+  "lizyoko9/zzz-nano-theme",
+  lazy = false,
+  priority = 1000,
+  config = function()
+    vim.cmd.colorscheme("zzz-nano-dark") -- or "zzz-nano-light"
+  end,
+}</code></pre>
+      </article>
+      <article class="install-panel" id="install-base24">
+        <h3>Base24 with tinty</h3>
+        <pre><code>scheme_dir="$(tinty config --data-dir-path)/custom-schemes/base24"
+mkdir -p "$scheme_dir"
+cp base24/*.yaml "$scheme_dir/"
+tinty list --custom-schemes
+tinty apply base24-zzz-nano-dark # or base24-zzz-nano-light</code></pre>
+      </article>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="shell">
       <span>ZZZ Nano Theme</span>
-      <a href="https://github.com/lizyoko9/zzz-nano-theme/blob/main/LICENSE">MIT license</a>
+      <nav class="footer-links" aria-label="Project">
+        <a href="https://github.com/lizyoko9/zzz-nano-theme/releases">Releases</a>
+        <a href="https://github.com/lizyoko9/zzz-nano-theme/issues">Issues</a>
+        <a href="https://github.com/lizyoko9/zzz-nano-theme/blob/main/LICENSE">MIT license</a>
+      </nav>
+      <p class="credit">Inspired by <a href="https://github.com/rougier/nano-theme">Nano Theme</a> and <a href="https://zenless.hoyoverse.com/">Zenless Zone Zero</a>. An unofficial project unaffiliated with HoYoverse.</p>
     </div>
   </footer>
 
   <script>
-    const palettes = {
-      dark: {
-        base00: "#111214", base01: "#181A1D", base02: "#25282D", base03: "#545963",
-        base04: "#858B96", base05: "#D4D8DF", base06: "#ECEFF4", base07: "#FFFFFF",
-        base08: "#D4F600", base09: "#AEB6C2", base0A: "#B4BBC6", base0B: "#D6CFAF",
-        base0C: "#8D95A1", base0D: "#E6EAF0", base0E: "#C8EC18", base0F: "#6E7480",
-        base10: "#0C0D0F", base11: "#08090A", base12: "#D4F600", base13: "#C8CFD9",
-        base14: "#E5DFC3", base15: "#A8B0BC", base16: "#F4F6F9", base17: "#D4F600",
-      },
-      light: {
-        base00: "#F2F3F0", base01: "#E6E7E3", base02: "#D4D6D0", base03: "#848982",
-        base04: "#565B56", base05: "#222428", base06: "#111214", base07: "#050607",
-        base08: "#003EC2", base09: "#5C636E", base0A: "#454952", base0B: "#9A5B13",
-        base0C: "#636873", base0D: "#14161A", base0E: "#004DE6", base0F: "#757A82",
-        base10: "#E9EAE6", base11: "#DFE1DC", base12: "#1A62FF", base13: "#484E57",
-        base14: "#B56D18", base15: "#525761", base16: "#2A2E35", base17: "#1A62FF",
-      },
-    };
-
-    const controls = [...document.querySelectorAll(".variant-control button")];
+    const root = document.documentElement;
+    const preferenceKey = "zzz-nano-variant";
+    const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
+    const control = document.querySelector(".variant-control");
+    const controls = [...control.querySelectorAll("button")];
     const swatches = document.querySelector("#swatches");
+    const entries = [...swatches.querySelectorAll("li[data-key]")].map((item) => ({
+      key: item.dataset.key,
+      role: item.querySelector(".swatch-role").textContent,
+      button: item.querySelector("button"),
+      value: item.querySelector(".swatch-value"),
+      dark: item.querySelector(".swatch-value").textContent,
+      light: item.dataset.light,
+    }));
     const status = document.querySelector("#copy-status");
-    const shot = document.querySelector("#shot-image");
     const shotLink = document.querySelector("#shot-link");
     const variantName = document.querySelector("#variant-name");
     const editorBackground = document.querySelector("#editor-background");
     const themeColor = document.querySelector('meta[name="theme-color"]');
+    const screenshots = new Map(
+      [...shotLink.querySelectorAll("[data-shot]")].map((picture) => [
+        picture.dataset.shot,
+        picture.querySelector("img").decode?.().catch(() => {}),
+      ]),
+    );
+
+    function validVariant(value) {
+      return value === "dark" || value === "light" ? value : null;
+    }
+
+    function selectedVariant() {
+      const url = new URL(location.href);
+      const fromLink = validVariant(url.searchParams.get("variant")) ?? validVariant(url.hash.slice(1));
+      if (fromLink) return fromLink;
+      try {
+        const saved = validVariant(localStorage.getItem(preferenceKey));
+        if (saved) return saved;
+      } catch {
+        // Storage can be unavailable when the preview is opened locally.
+      }
+      return systemTheme.matches ? "light" : "dark";
+    }
+
+    function saveVariant(mode) {
+      try {
+        localStorage.setItem(preferenceKey, mode);
+      } catch {
+        // The URL still carries the choice when storage is unavailable.
+      }
+      const url = new URL(location.href);
+      url.searchParams.set("variant", mode);
+      if (validVariant(url.hash.slice(1))) url.hash = "";
+      try {
+        history.replaceState(history.state, "", url);
+      } catch {
+        // Some browsers block history updates for local files.
+      }
+    }
 
     function render(mode) {
-      const palette = palettes[mode];
+      root.dataset.variant = mode;
       const label = mode === "light" ? "ZZZ Nano Light" : "ZZZ Nano Dark";
-      const image = "assets/" + mode + ".png";
-      document.documentElement.dataset.variant = mode;
-      document.documentElement.style.setProperty("--sample-bg", palette.base00);
-      document.documentElement.style.setProperty("--sample-ctrl", palette.base0E);
-      document.documentElement.style.setProperty("--sample-str", palette.base0B);
-      themeColor.content = mode === "light" ? palette.base10 : palette.base11;
+      const colors = new Map(entries.map((entry) => [entry.key, entry[mode]]));
+      themeColor.content = colors.get(mode === "light" ? "base10" : "base11");
       controls.forEach((button) => button.setAttribute("aria-pressed", button.dataset.mode === mode));
-      shot.src = image;
-      shot.alt = "Open full-size screenshot of " + label + " in VS Code";
-      shotLink.href = image;
+      shotLink.href = `assets/${mode}.png`;
       variantName.textContent = label;
-      editorBackground.textContent = palette.base00 + " editor";
+      editorBackground.textContent = `${colors.get("base00")} editor`;
       status.textContent = "";
-      swatches.replaceChildren(...Object.entries(palette).map(([key, hex]) => {
-        const item = document.createElement("li");
-        const button = document.createElement("button");
-        const color = document.createElement("span");
-        const text = document.createElement("span");
-        const name = document.createElement("span");
-        const value = document.createElement("span");
-        button.type = "button";
-        button.className = "swatch";
-        button.dataset.hex = hex;
-        button.setAttribute("aria-label", "Copy " + key + " " + hex);
+      entries.forEach(({ key, button, value, role }) => {
+        const hex = colors.get(key);
         button.style.setProperty("--chip", hex);
-        color.className = "swatch-color";
-        color.setAttribute("aria-hidden", "true");
-        text.className = "swatch-text";
-        name.textContent = key;
+        button.dataset.hex = hex;
+        button.setAttribute("aria-label", `Copy ${role}, ${key} ${hex}`);
+        button.disabled = false;
         value.textContent = hex;
-        text.append(name, value);
-        button.append(color, text);
-        item.append(button);
-        return item;
-      }));
+      });
     }
 
     function copyWithSelection(hex, button) {
@@ -494,7 +810,27 @@
       }
     }
 
-    controls.forEach((button) => button.addEventListener("click", () => render(button.dataset.mode)));
+    let request = 0;
+    controls.forEach((button) => button.addEventListener("click", async () => {
+      const mode = button.dataset.mode;
+      const current = ++request;
+      await screenshots.get(mode);
+      if (current !== request) return;
+      saveVariant(mode);
+      render(mode);
+    }));
+
+    function syncVariant() {
+      request++;
+      render(selectedVariant());
+    }
+
+    window.addEventListener("hashchange", syncVariant);
+    window.addEventListener("popstate", syncVariant);
+    systemTheme.addEventListener?.("change", syncVariant);
+    document.querySelector("#copy-hint").hidden = false;
+    control.hidden = false;
+    status.hidden = false;
     swatches.addEventListener("click", async (event) => {
       const button = event.target.closest("button[data-hex]");
       if (!button) return;
@@ -513,7 +849,41 @@
       status.textContent = copied ? "Copied " + hex : "Hex value: " + hex;
     });
 
-    render("dark");
+    const tabs = [...document.querySelectorAll(".install-tabs [role=tab]")];
+    function showInstallTab(selected) {
+      tabs.forEach((tab) => {
+        const panel = document.getElementById(tab.getAttribute("aria-controls"));
+        const active = tab === selected;
+        tab.setAttribute("aria-selected", active);
+        tab.tabIndex = active ? 0 : -1;
+        panel.hidden = !active;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      const panel = document.getElementById(tab.getAttribute("aria-controls"));
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      panel.tabIndex = 0;
+      tab.addEventListener("click", () => showInstallTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        const destinations = {
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          ArrowRight: (index + 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (!Object.hasOwn(destinations, event.key)) return;
+        event.preventDefault();
+        const next = tabs[destinations[event.key]];
+        showInstallTab(next);
+        next.focus();
+      });
+    });
+    showInstallTab(tabs[0]);
+    document.querySelector(".install-tabs").hidden = false;
+
+    syncVariant();
   </script>
 </body>
 </html>
