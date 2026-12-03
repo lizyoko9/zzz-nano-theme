@@ -1,5 +1,11 @@
 # ZZZ Nano Theme
 
+[**Open the interactive preview**](https://lizyoko9.github.io/zzz-nano-theme/preview.html) · [Download the VSIX](https://github.com/lizyoko9/zzz-nano-theme/releases/latest)
+
+| ZZZ Nano Dark | ZZZ Nano Light |
+| --- | --- |
+| [![Dark theme in VS Code](assets/dark.png)](assets/dark.png) | [![Light theme in VS Code](assets/light.png)](assets/light.png) |
+
 ZZZ Nano is a minimalist color theme for **Neovim**, **Zed**, **VS Code**, and **Base24** tools. Its high-contrast, Nano-inspired palette takes cues from *Zenless Zone Zero*.
 
 | Variant | Editor background | Control flow | Errors | Strings |
@@ -11,7 +17,7 @@ Neutral tones and font weight establish the syntax hierarchy. Each variant uses 
 
 ## Interactive preview
 
-Download or clone the repository and open [preview.html](preview.html) in a browser. The Dark and Light buttons switch the sample editor and all 24 swatches. The page runs offline.
+[Open the online preview](https://lizyoko9.github.io/zzz-nano-theme/preview.html) to switch between the two editor screenshots and explore the 24-color palettes. To view it offline, clone or download the repository and open [preview.html](preview.html).
 
 ## Installation
 

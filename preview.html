@@ -1,188 +1,519 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="en" data-variant="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ZZZ Nano Theme — Official Preview</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    transition: background 0.18s, color 0.18s;
-    padding: 32px 24px;
-    min-height: 100vh;
-  }
-  .container { max-width: 1020px; margin: 0 auto; }
-  .toolbar {
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-    justify-content: space-between; margin-bottom: 20px;
-  }
-  .btn-group { display: flex; gap: 8px; }
-  button {
-    border: 1.5px solid transparent; padding: 8px 16px; font-weight: 800;
-    cursor: pointer; border-radius: 6px; font-size: 13px; letter-spacing: 0.3px;
-  }
-  .editor {
-    border-radius: 10px; overflow: hidden;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.28);
-    display: grid; grid-template-columns: 190px 1fr;
-    border: 1px solid rgba(128,128,128,0.2);
-  }
-  .sidebar { padding: 14px; font-size: 12.5px; font-family: monospace; }
-  .sidebar-title { font-weight: 800; font-size: 11px; letter-spacing: 1px; margin-bottom: 12px; opacity: 0.6; }
-  .file-item { padding: 5px 8px; border-radius: 4px; margin-bottom: 3px; }
-  .main-pane { display: flex; flex-direction: column; }
-  .tabs { display: flex; font-size: 12px; font-family: monospace; }
-  .tab { padding: 9px 16px; font-weight: 700; }
-  pre {
-    padding: 20px 22px; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-    font-size: 13.5px; line-height: 1.75; overflow-x: auto; flex: 1;
-  }
-  .kw { font-weight: 700; }
-  .err { font-weight: 900; text-decoration: wavy underline; text-underline-offset: 4px; }
-  .err-badge {
-    display: inline-block; padding: 0 6px; border-radius: 3px;
-    font-weight: 900; font-size: 11.5px; margin-left: 10px;
-    background: #D4F600; color: #111111;
-  }
-  .it { font-style: italic; }
-  .statusbar {
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: monospace; font-size: 12px; font-weight: 700;
-  }
-  .mode-pill { padding: 5px 12px; font-weight: 900; letter-spacing: 0.8px; background: #D4F600; color: #111111; }
-  .status-info { padding: 5px 12px; opacity: 0.82; }
-  .swatches {
-    margin-top: 22px; display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px;
-  }
-  .swatch {
-    border-radius: 6px; overflow: hidden; border: 1px solid rgba(128,128,128,0.2);
-    font-family: monospace; font-size: 11px;
-  }
-  .swatch-color { height: 34px; }
-  .swatch-meta { padding: 5px 7px; display: flex; justify-content: space-between; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZZZ Nano Theme — Interactive Preview</title>
+  <meta name="description" content="Preview ZZZ Nano in VS Code. Switch between Volt Green dark and Klein Blue light, and explore both 24-color palettes.">
+  <meta name="theme-color" content="#08090A">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ZZZ Nano Theme — Interactive Preview">
+  <meta property="og:description" content="A dual-mode color theme for Zed, VS Code, Neovim, and Base24.">
+  <meta property="og:image" content="https://lizyoko9.github.io/zzz-nano-theme/assets/dark.png">
+  <meta property="og:url" content="https://lizyoko9.github.io/zzz-nano-theme/preview.html">
+  <link rel="canonical" href="https://lizyoko9.github.io/zzz-nano-theme/preview.html">
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #08090A;
+      --surface: #111214;
+      --raised: #181A1D;
+      --text: #ECEFF4;
+      --muted: #AEB6C2;
+      --line: #3B4049;
+      --ink: #111111;
+      --volt: #D4F600;
+      --type-accent: #C8EC18;
+      --sample-bg: #111214;
+      --sample-ctrl: #C8EC18;
+      --sample-str: #D6CFAF;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: Impact, "Arial Narrow", "Arial Black", sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    }
+
+    [data-variant="light"] {
+      color-scheme: light;
+      --canvas: #E9EAE6;
+      --surface: #F2F3F0;
+      --raised: #E6E7E3;
+      --text: #14161A;
+      --muted: #454952;
+      --line: #848982;
+      --type-accent: #004DE6;
+      --sample-bg: #F2F3F0;
+      --sample-ctrl: #004DE6;
+      --sample-str: #9A5B13;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--text); font: 1rem/1.5 var(--sans); }
+    h1, h2, p, figure { margin: 0; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-underline-offset: .25em; }
+    button { font: inherit; }
+    :focus-visible { outline: 2px solid var(--type-accent); outline-offset: 4px; }
+
+    .shell { width: min(100% - 3rem, 86rem); margin-inline: auto; }
+    .mono { font-family: var(--mono); font-size: .875rem; letter-spacing: .06em; }
+
+    .site-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .site-bar .shell {
+      min-height: 4.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      font-weight: 850;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .mark {
+      display: inline-block;
+      width: 1.9rem;
+      height: 1.6rem;
+      background: repeating-linear-gradient(120deg, var(--volt) 0 5px, var(--ink) 5px 8px);
+      border: 2px solid var(--ink);
+      transform: skewX(-11deg);
+    }
+
+    .site-nav { display: flex; align-items: center; gap: clamp(.9rem, 2.3vw, 2rem); }
+    .site-nav a { font-weight: 700; text-decoration: none; }
+    .site-nav a:hover { color: var(--type-accent); text-decoration: underline; }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, .83fr) minmax(0, 1.5fr);
+      align-items: center;
+      gap: clamp(1.6rem, 4.2vw, 4.25rem);
+      padding-block: clamp(2.5rem, 5.4vw, 5.6rem);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0 33% 0 0;
+      background: radial-gradient(circle, var(--line) 1px, transparent 1.4px) 0 0 / 9px 9px;
+      mask-image: linear-gradient(145deg, transparent 8%, #000 42%, transparent 82%);
+      opacity: .32;
+      pointer-events: none;
+    }
+
+    .hero-title {
+      display: grid;
+      justify-items: start;
+      width: max-content;
+      max-width: 100%;
+      font: 900 clamp(4.1rem, 8vw, 8.8rem)/.84 var(--display);
+      letter-spacing: -.035em;
+      text-transform: uppercase;
+    }
+
+    .hero-title strong {
+      display: inline-block;
+      margin-top: .08em;
+      padding: .1em .23em .16em .1em;
+      background: var(--volt);
+      color: var(--ink);
+      clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
+      font-weight: inherit;
+    }
+
+    .intro {
+      max-width: 29rem;
+      margin-block: 1.6rem 1.45rem;
+      font-size: clamp(1rem, 1.6vw, 1.18rem);
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .intro strong { color: var(--text); }
+
+    .download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      padding: .65rem 1.2rem;
+      border: 1px solid var(--text);
+      background: var(--text);
+      color: var(--canvas);
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .download:hover { background: var(--volt); color: var(--ink); border-color: var(--volt); }
+
+    .showcase {
+      min-width: 0;
+      background: var(--raised);
+      border: 1px solid var(--line);
+      box-shadow: .55rem .55rem 0 var(--volt);
+    }
+
+    .showcase-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem 1rem;
+      padding: .7rem .8rem .7rem 1rem;
+    }
+
+    .showcase-label { font-weight: 800; text-transform: uppercase; }
+
+    .variant-control { display: flex; gap: 2px; border: 1px solid var(--line); padding: 2px; }
+    .variant-control button {
+      border: 0;
+      padding: .45rem .8rem;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .variant-control button[aria-pressed="true"] { background: var(--volt); color: var(--ink); }
+    .variant-control button[aria-pressed="false"]:hover { background: var(--surface); }
+    .variant-control button:focus-visible { outline-offset: -2px; }
+
+    .shot {
+      display: block;
+      background: var(--sample-bg);
+      border-block: 1px solid var(--line);
+    }
+
+    .shot:focus-visible { outline-offset: -3px; position: relative; }
+    .shot img { display: block; width: 100%; height: auto; }
+
+    .shot-caption {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .65rem;
+      padding: .65rem 1rem;
+      color: var(--muted);
+    }
+
+    .shot-caption strong { color: var(--text); font-weight: 800; }
+    .shot-caption span { font: .875rem var(--mono); white-space: nowrap; }
+
+    .palette {
+      position: relative;
+      padding-block: 2.2rem clamp(2.8rem, 6vw, 5rem);
+      border-top: 1px solid var(--line);
+    }
+
+    .palette::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      right: 0;
+      width: clamp(4rem, 20%, 12rem);
+      height: 5px;
+      background: repeating-linear-gradient(135deg, var(--volt) 0 6px, var(--ink) 6px 11px);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: .4rem 2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-head h2 {
+      font: 900 clamp(2.2rem, 5vw, 4.9rem)/1 var(--display);
+      letter-spacing: -.02em;
+      text-transform: uppercase;
+    }
+
+    .section-head p { color: var(--muted); }
+
+    .featured {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+
+    .featured div {
+      min-width: 0;
+      display: flex;
+      gap: .6rem;
+      align-items: center;
+      padding: .65rem .75rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .chip {
+      flex: 0 0 1.25rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      border: 1px solid var(--line);
+      background: var(--chip);
+      transform: skewX(-12deg);
+    }
+
+    .featured span:last-child { color: var(--muted); font-weight: 660; }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: .5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .swatches li { min-width: 0; }
+
+    .swatch {
+      display: block;
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+    }
+
+    .swatch:hover { border-color: var(--type-accent); }
+
+    .swatch-color {
+      display: block;
+      height: clamp(1.9rem, 3.6vw, 3.3rem);
+      background: var(--chip);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .swatch-text {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .15rem .45rem;
+      padding: .5rem .45rem;
+      font: .8125rem/1.35 var(--mono);
+    }
+
+    .swatch-text span:first-child { color: var(--muted); }
+    #copy-status { min-height: 1.5em; margin-top: .65rem; color: var(--muted); font-weight: 700; }
+
+    .site-footer { border-top: 1px solid var(--line); }
+    .site-footer .shell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem 1.5rem;
+      justify-content: space-between;
+      padding-block: 1.15rem;
+      color: var(--muted);
+    }
+
+    .copy-source { position: fixed; left: -9999px; top: 0; }
+    @media (max-width: 60rem) {
+      .hero { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); }
+      .swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (max-width: 48rem) {
+      .shell { width: calc(100% - 2rem); }
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      .hero-title { display: flex; align-items: baseline; gap: .13em; font-size: clamp(3rem, 12vw, 6.5rem); }
+      .intro { margin-block: 1rem; }
+      .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 29rem) {
+      .site-bar .shell { min-height: 3.7rem; }
+      .site-nav { gap: .75rem; font-size: .9rem; }
+      .wordmark { gap: .45rem; }
+      .mark { width: 1.2rem; height: 1rem; }
+      .showcase-bar, .shot-caption { padding-inline: .5rem; }
+      .showcase-label { font-size: .8125rem; }
+      .variant-control button { padding-inline: .6rem; }
+      .featured div { flex-wrap: wrap; gap: .4rem; padding-inline: .48rem; font-size: .875rem; }
+      .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-  <div class="toolbar">
-    <div>
-      <h2 id="title" style="font-size: 20px; font-weight: 900;">ZZZ Nano Dark</h2>
-      <p id="subtitle" style="font-size: 13px; opacity: 0.74; margin-top: 3px;"></p>
+  <header class="site-bar">
+    <div class="shell">
+      <a class="wordmark mono" href="#top"><span class="mark" aria-hidden="true"></span> ZZZ NANO</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#palette">Palette</a>
+        <a href="https://github.com/lizyoko9/zzz-nano-theme">GitHub</a>
+      </nav>
     </div>
-    <div class="btn-group" id="mode-btns"></div>
-  </div>
+  </header>
 
-  <div class="editor">
-    <div class="sidebar" id="sidebar">
-      <div class="sidebar-title">HDD // ZZZ NANO</div>
-      <div class="file-item" id="active-file">▶ hollow_loop.py</div>
-      <div class="file-item">  bangboo_ai.rs</div>
-      <div class="file-item">  inter_knot.lua</div>
-    </div>
-    <div class="main-pane">
-      <div class="tabs" id="tabs">
-        <div class="tab" id="active-tab">hollow_loop.py</div>
-        <div class="tab" id="inactive-tab">inter_knot.lua</div>
+  <main class="shell" id="top">
+    <section class="hero" aria-labelledby="theme-title">
+      <div class="hero-copy">
+        <h1 id="theme-title" class="hero-title">ZZZ <strong>Nano</strong></h1>
+        <p class="intro">Volt Green on dark, Klein Blue on light. A Nano-inspired color theme for <strong>Zed, VS Code, Neovim, and Base24.</strong></p>
+        <a class="download" href="https://github.com/lizyoko9/zzz-nano-theme/releases/latest">Get the VSIX</a>
       </div>
-      <pre id="code"></pre>
-      <div class="statusbar" id="statusbar">
-        <div style="display:flex;align-items:center;">
-          <div class="mode-pill">NORMAL</div>
-          <div class="status-info">⎇ main // ZZZ-NANO v1.0</div>
+
+      <figure class="showcase">
+        <div class="showcase-bar">
+          <span class="showcase-label mono">VS Code · Python</span>
+          <div class="variant-control" role="group" aria-label="Theme variant">
+            <button type="button" data-mode="dark" aria-pressed="true">Dark</button>
+            <button type="button" data-mode="light" aria-pressed="false">Light</button>
+          </div>
         </div>
-        <div class="status-info">■ 1 ERR | UTF-8 | Python | Ln 10, Col 19</div>
+        <a class="shot" id="shot-link" href="assets/dark.png">
+          <img id="shot-image" src="assets/dark.png" width="1500" height="1000" alt="Open full-size screenshot of ZZZ Nano Dark in VS Code">
+        </a>
+        <figcaption class="shot-caption">
+          <strong id="variant-name">ZZZ Nano Dark</strong>
+          <span id="editor-background">#111214 editor</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="palette" class="palette" aria-labelledby="palette-title">
+      <div class="section-head">
+        <h2 id="palette-title">Base24 palette</h2>
+        <p>Choose a swatch to copy its hex value.</p>
       </div>
+      <div class="featured" role="group" aria-label="Key editor colors">
+        <div><span class="chip" style="--chip: var(--sample-bg)" aria-hidden="true"></span><span>Editor background</span></div>
+        <div><span class="chip" style="--chip: var(--sample-ctrl)" aria-hidden="true"></span><span>Control flow</span></div>
+        <div><span class="chip" style="--chip: var(--sample-str)" aria-hidden="true"></span><span>Strings</span></div>
+      </div>
+      <ul class="swatches" id="swatches" aria-label="Base24 colors"></ul>
+      <p id="copy-status" role="status"></p>
+      <noscript><p>Enable JavaScript to switch themes and explore the swatches. <a href="assets/light.png">View the light screenshot</a>.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <span>ZZZ Nano Theme</span>
+      <a href="https://github.com/lizyoko9/zzz-nano-theme/blob/main/LICENSE">MIT license</a>
     </div>
-  </div>
+  </footer>
 
-  <div class="swatches" id="swatches"></div>
-</div>
+  <script>
+    const palettes = {
+      dark: {
+        base00: "#111214", base01: "#181A1D", base02: "#25282D", base03: "#545963",
+        base04: "#858B96", base05: "#D4D8DF", base06: "#ECEFF4", base07: "#FFFFFF",
+        base08: "#D4F600", base09: "#AEB6C2", base0A: "#B4BBC6", base0B: "#D6CFAF",
+        base0C: "#8D95A1", base0D: "#E6EAF0", base0E: "#C8EC18", base0F: "#6E7480",
+        base10: "#0C0D0F", base11: "#08090A", base12: "#D4F600", base13: "#C8CFD9",
+        base14: "#E5DFC3", base15: "#A8B0BC", base16: "#F4F6F9", base17: "#D4F600",
+      },
+      light: {
+        base00: "#F2F3F0", base01: "#E6E7E3", base02: "#D4D6D0", base03: "#848982",
+        base04: "#565B56", base05: "#222428", base06: "#111214", base07: "#050607",
+        base08: "#003EC2", base09: "#5C636E", base0A: "#454952", base0B: "#9A5B13",
+        base0C: "#636873", base0D: "#14161A", base0E: "#004DE6", base0F: "#757A82",
+        base10: "#E9EAE6", base11: "#DFE1DC", base12: "#1A62FF", base13: "#484E57",
+        base14: "#B56D18", base15: "#525761", base16: "#2A2E35", base17: "#1A62FF",
+      },
+    };
 
-<script>
-const SCHEMES = {"dark": {"name": "ZZZ Nano Dark", "slug": "zzz-nano-dark", "variant": "dark", "palette": {"base00": "#111214", "base01": "#181A1D", "base02": "#25282D", "base03": "#545963", "base04": "#858B96", "base05": "#D4D8DF", "base06": "#ECEFF4", "base07": "#FFFFFF", "base08": "#D4F600", "base09": "#AEB6C2", "base0A": "#B4BBC6", "base0B": "#D6CFAF", "base0C": "#8D95A1", "base0D": "#E6EAF0", "base0E": "#C8EC18", "base0F": "#6E7480", "base10": "#0C0D0F", "base11": "#08090A", "base12": "#D4F600", "base13": "#C8CFD9", "base14": "#E5DFC3", "base15": "#A8B0BC", "base16": "#F4F6F9", "base17": "#D4F600"}, "ui_accent_bg": "#D4F600", "ui_accent_fg": "#111111"}, "light": {"name": "ZZZ Nano Light", "slug": "zzz-nano-light", "variant": "light", "palette": {"base00": "#F2F3F0", "base01": "#E6E7E3", "base02": "#D4D6D0", "base03": "#848982", "base04": "#565B56", "base05": "#222428", "base06": "#111214", "base07": "#050607", "base08": "#003EC2", "base09": "#5C636E", "base0A": "#454952", "base0B": "#9A5B13", "base0C": "#636873", "base0D": "#14161A", "base0E": "#004DE6", "base0F": "#757A82", "base10": "#E9EAE6", "base11": "#DFE1DC", "base12": "#1A62FF", "base13": "#484E57", "base14": "#B56D18", "base15": "#525761", "base16": "#2A2E35", "base17": "#1A62FF"}, "ui_accent_bg": "#D4F600", "ui_accent_fg": "#111111"}};
-let mode = "dark";
+    const controls = [...document.querySelectorAll(".variant-control button")];
+    const swatches = document.querySelector("#swatches");
+    const status = document.querySelector("#copy-status");
+    const shot = document.querySelector("#shot-image");
+    const shotLink = document.querySelector("#shot-link");
+    const variantName = document.querySelector("#variant-name");
+    const editorBackground = document.querySelector("#editor-background");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
 
-function render() {
-  const s = SCHEMES[mode];
-  const p = s.palette;
-  const c = (k) => p[k];
+    function render(mode) {
+      const palette = palettes[mode];
+      const label = mode === "light" ? "ZZZ Nano Light" : "ZZZ Nano Dark";
+      const image = "assets/" + mode + ".png";
+      document.documentElement.dataset.variant = mode;
+      document.documentElement.style.setProperty("--sample-bg", palette.base00);
+      document.documentElement.style.setProperty("--sample-ctrl", palette.base0E);
+      document.documentElement.style.setProperty("--sample-str", palette.base0B);
+      themeColor.content = mode === "light" ? palette.base10 : palette.base11;
+      controls.forEach((button) => button.setAttribute("aria-pressed", button.dataset.mode === mode));
+      shot.src = image;
+      shot.alt = "Open full-size screenshot of " + label + " in VS Code";
+      shotLink.href = image;
+      variantName.textContent = label;
+      editorBackground.textContent = palette.base00 + " editor";
+      status.textContent = "";
+      swatches.replaceChildren(...Object.entries(palette).map(([key, hex]) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        const color = document.createElement("span");
+        const text = document.createElement("span");
+        const name = document.createElement("span");
+        const value = document.createElement("span");
+        button.type = "button";
+        button.className = "swatch";
+        button.dataset.hex = hex;
+        button.setAttribute("aria-label", "Copy " + key + " " + hex);
+        button.style.setProperty("--chip", hex);
+        color.className = "swatch-color";
+        color.setAttribute("aria-hidden", "true");
+        text.className = "swatch-text";
+        name.textContent = key;
+        value.textContent = hex;
+        text.append(name, value);
+        button.append(color, text);
+        item.append(button);
+        return item;
+      }));
+    }
 
-  document.body.style.background = c("base11");
-  document.body.style.color = c("base05");
-  document.getElementById("title").textContent = s.name;
-  document.getElementById("subtitle").textContent = mode === "dark"
-    ? "Dark: 酸性荧光绿控制流与报错 + 胶片暖米字符串 + 哑光黑曜石底"
-    : "Light: 电光克莱因蓝控制流与报错 + 焦糖赭石字符串 + 绝区零荧光绿 UI 胶带";
+    function copyWithSelection(hex, button) {
+      const field = document.createElement("textarea");
+      field.className = "copy-source";
+      field.setAttribute("readonly", "");
+      field.value = hex;
+      document.body.append(field);
+      field.select();
+      try {
+        return document.execCommand("copy");
+      } finally {
+        field.remove();
+        button.focus({ preventScroll: true });
+      }
+    }
 
-  const btnWrap = document.getElementById("mode-btns");
-  btnWrap.innerHTML = "";
-  [["dark", "☾ ZZZ Nano Dark"], ["light", "☀ ZZZ Nano Light"]].forEach(([m, label]) => {
-    const btn = document.createElement("button");
-    btn.textContent = label;
-    const active = m === mode;
-    btn.style.background = active ? "#D4F600" : c("base01");
-    btn.style.color = active ? "#111111" : c("base05");
-    btn.style.borderColor = active ? "#D4F600" : c("base02");
-    btn.onclick = () => { mode = m; render(); };
-    btnWrap.appendChild(btn);
-  });
+    controls.forEach((button) => button.addEventListener("click", () => render(button.dataset.mode)));
+    swatches.addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-hex]");
+      if (!button) return;
+      const hex = button.dataset.hex;
+      let copied;
+      try {
+        await navigator.clipboard.writeText(hex);
+        copied = true;
+      } catch {
+        try {
+          copied = copyWithSelection(hex, button);
+        } catch {
+          copied = false;
+        }
+      }
+      status.textContent = copied ? "Copied " + hex : "Hex value: " + hex;
+    });
 
-  document.getElementById("sidebar").style.background = c("base10");
-  document.getElementById("sidebar").style.color = c("base04");
-  document.getElementById("active-file").style.background = c("base02");
-  document.getElementById("active-file").style.color = c("base07");
-
-  document.getElementById("tabs").style.background = c("base10");
-  document.getElementById("active-tab").style.background = c("base00");
-  document.getElementById("active-tab").style.color = c("base07");
-  document.getElementById("active-tab").style.borderTop = "2.5px solid #D4F600";
-  document.getElementById("inactive-tab").style.color = c("base03");
-
-  document.getElementById("statusbar").style.background = c("base01");
-  document.getElementById("statusbar").style.color = c("base04");
-
-  const pre = document.getElementById("code");
-  pre.style.background = c("base00");
-  pre.style.color = c("base05");
-
-  const sp = (col, txt, cls="") => `<span class="${cls}" style="color:${c(col)}">${txt}</span>`;
-  pre.innerHTML = [
-    sp("base03", "# ZZZ Nano v1.0 — Minimalist Dual-Mode Colorscheme", "it"),
-    sp("base0E", "def", "kw") + " " + sp("base0D", "scan_hollow_nodes", "kw") + "(nodes: " + sp("base0A", "list[dict]") + ", limit: " + sp("base0A", "float") + " = " + sp("base09", "0.92") + ") -> " + sp("base0A", "str") + ":",
-    "    " + sp("base03", '&quot;&quot;&quot;Traverse Hollow Zero sectors until a safe exit is locked.&quot;&quot;&quot;', "it"),
-    "    idx = " + sp("base09", "0"),
-    "    status = " + sp("base0B", '"SEARCHING_CARROT_SIGNAL"'),
-    "",
-    "    " + sp("base0E", "while", "kw") + " idx < len(nodes):",
-    "        sector = nodes[idx]",
-    "        " + sp("base0E", "if", "kw") + " sector[" + sp("base0B", '"ether"') + "] > limit:",
-    "            " + sp("base0E", "raise", "kw") + " " + sp("base08", "RuntimeError", "err") + "(" + sp("base0B", '"[ALERT] Corruption overflow!"') + ")<span class='err-badge'>E: Unhandled Exception</span>",
-    "        " + sp("base0E", "if", "kw") + " sector[" + sp("base0B", '"state"') + "] == " + sp("base0B", '"EXIT_READY"') + ":",
-    "            status = " + sp("base0B", 'f"LOCKED :: {sector[\'name\']} (step={idx})"'),
-    "            " + sp("base0E", "break", "kw"),
-    "        idx += " + sp("base09", "1"),
-    "        " + sp("base0E", "continue", "kw"),
-    "",
-    "    " + sp("base0E", "for", "kw") + " tag " + sp("base0E", "in", "kw") + " [" + sp("base0B", '"PROXY"') + ", " + sp("base0B", '"EUS_01"') + ", " + sp("base0B", '"RANDOM_PLAY"') + "]:",
-    "        print(" + sp("base0B", 'f"[{tag}] {status}"') + ")",
-    "    " + sp("base0E", "return", "kw") + " status",
-  ].join("\n");
-
-  const sw = document.getElementById("swatches");
-  sw.innerHTML = "";
-  Object.entries(p).forEach(([k, hex]) => {
-    const div = document.createElement("div");
-    div.className = "swatch";
-    div.style.background = c("base01");
-    div.innerHTML = `<div class="swatch-color" style="background:${hex}"></div>
-      <div class="swatch-meta"><span>${k}</span><span>${hex}</span></div>`;
-    sw.appendChild(div);
-  });
-}
-
-render();
-</script>
+    render("dark");
+  </script>
 </body>
 </html>
